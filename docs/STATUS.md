@@ -23,8 +23,8 @@ Windows test VM unless the line says "window". Nobody has played it by hand yet.
 | Tournament, time trial, single race with eight cars to its end | untested (a single race's start was seen) |
 | Saved games, settings kept in a new run, replays of your own | untested |
 | Modem and serial play | untested |
-| The window, pad, a real graphics card | works on a VM's desktop (software renderer) with a stand-in pad: the menus and the pause page; no real pad or graphics card yet |
-| `Setup.cmd` | untested |
+| The window and pad | work on a VM's desktop (window, Direct3D 11's software renderer) with a stand-in pad: menus, gear, gas, steering, camera, brake, pause. A real pad, a real graphics card and full screen are untested |
+| `Setup.cmd` | works from a clean clone of `81dc63f` on a Windows VM, given the disc's folder: 454 s, and the program it built runs. Needs two pcrecomp commits that are not on its `main` yet |
 | Linux, macOS | no |
 
 ## Known faults
