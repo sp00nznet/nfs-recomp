@@ -61,7 +61,7 @@ handbrake, **H** the horn, **Esc** pauses. Even with the automatic gearbox a rac
 ## Status
 
 **In game:** driven by script with the game's own keys, a whole City stage runs from the grid to its results page,
-and a circuit lap after lap. Nobody has played it by hand yet.
+and so does an eight-lap circuit race. Nobody has played it by hand yet.
 
 | Stage | State |
 |---|---|

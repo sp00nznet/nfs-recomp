@@ -18,8 +18,8 @@ Windows test VM unless the line says "window". Nobody has played it by hand yet.
 | Effects, engines, music, speech on the Sound Blaster Pro | play: measured in a WAV, not listened to |
 | `SB16` | silent: pcrecomp's Sound Blaster is an SB Pro. The others (`GUS`, `WSS`, `AWE`, `SB`) are untested |
 | 640x480 (the default) and 320x200 races | work: the Graphics Detail page switches between them; about 31 new pictures a second at 320x200 (501 in 16.1 s) |
-| Circuits, laps | Rusty Springs in the Diablo VT: five of its eight laps driven by script, without a crash; the finish was not reached in that run |
-| Leaving the game | untested |
+| Circuits, laps | work: all eight laps of Rusty Springs in the Diablo VT, driven by script to the results page: 8:54.4, 2nd of 2. The other circuits are untested |
+| Leaving the game | works: Esc at Control Central, "Exit to system?", Yes; the program ends with code 0 |
 | Tournament, time trial, single race with eight cars to its end | untested (a single race's start was seen) |
 | Saved games, settings kept in a new run, replays of your own | untested |
 | Modem and serial play | untested |
