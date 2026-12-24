@@ -31,7 +31,8 @@ knows one `TNFS.EXE`, of 28 August 1995; the 1996 Special Edition is a different
 
 ### The setup script
 
-It needs a pcrecomp with two changes to `dos32` that are not on its `main` yet (it says so if yours lacks them).
+It needs a pcrecomp with `dos32`'s CD reads by sector and its conventional memory from 32 KB (pcrecomp #352 and
+#353, on `main` since 24 December 2026), and says so if yours is older.
 
 1. Download this repository and unzip it somewhere with 2 GB free.
 2. Windows: double-click **`Setup.cmd`** and give it the CD or its image. Linux and macOS: not yet.

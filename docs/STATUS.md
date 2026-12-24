@@ -24,7 +24,7 @@ Windows test VM unless the line says "window". Nobody has played it by hand yet.
 | Saved games, settings kept in a new run, replays of your own | untested |
 | Modem and serial play | untested |
 | The window and pad | work on a VM's desktop (window, Direct3D 11's software renderer) with a stand-in pad: menus, gear, gas, steering, camera, brake, pause. A real pad, a real graphics card and full screen are untested |
-| `Setup.cmd` | works from a clean clone of `81dc63f` on a Windows VM, given the disc's folder: 454 s, and the program it built runs. Needs two pcrecomp commits that are not on its `main` yet |
+| `Setup.cmd` | works from a clean clone of `81dc63f` on a Windows VM, given the disc's folder: 454 s, and the program it built runs. Needs pcrecomp #352 and #353, on its `main` since 24 December 2026; the script's check for them passes there |
 | Linux, macOS | no |
 
 ## Known faults
