@@ -94,15 +94,12 @@ if ((Exec ($pyargs + @('-c', 'import pefile, capstone'))) -ne 0) {
   Run "Installing pefile and capstone" ($pyargs + @('-m', 'pip', 'install', '--user', 'pefile', 'capstone'))
 }
 
-# What the game needs from it: dos32's reads of the CD by sector (which take its directory entries)
-# and its conventional memory above 32 KB, an empty game port, and the presenter.
+# The newest thing the game needs from it: dos32's Sound Blaster 16. A pcrecomp with that has the rest too
+# (the CD by sector, conventional memory from 32 KB, the empty game port, the presenter).
 function Have-Toolkit {
   # Test-Path first: Select-String throws on a missing file, whatever -ErrorAction says.
-  $c = Join-Path $Toolkit 'runtime\dos32\dos32.c'
-  (Test-Path $c) -and (Test-Path (Join-Path $Toolkit 'runtime\present\present.h')) -and
-  (Select-String -Quiet -SimpleMatch 'static void cd_dirent(' $c -ErrorAction SilentlyContinue) -and
-  (Select-String -Quiet -Pattern 'define CONV_LO\s+0x00008000u' $c -ErrorAction SilentlyContinue) -and
-  (Select-String -Quiet -SimpleMatch 'dos32_joystick(' (Join-Path $Toolkit 'runtime\dos32\dos32.h') -ErrorAction SilentlyContinue)
+  $h = Join-Path $Toolkit 'runtime\dos32\sb.h'
+  (Test-Path $h) -and (Select-String -Quiet -SimpleMatch 'sb16_init(' $h)
 }
 if (-not (Have-Toolkit)) {
   Say "  The pcrecomp toolkit is not beside this folder ($Toolkit)."

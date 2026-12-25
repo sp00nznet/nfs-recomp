@@ -1,37 +1,47 @@
 # Status
 
-2026-12-23. Every line marked "works" was seen in the recompiled program's own frames, in a headless run on a
-Windows test VM unless the line says "window". Nobody has played it by hand yet.
+2026-12-25. Every line marked "works" was seen in the recompiled program's own frames, in a headless run on a
+Windows test VM unless the line says "window". The VMs draw with Direct3D 11's software renderer. Nobody has played it
+by hand or listened to it yet.
 
 | Stage | State |
 |---|---|
 | Unpacking the disc | works from a CUE and a folder: 1,055 files, the same as the disc's |
 | Lift of `TNFS.EXE` | 7,473 functions, 0 errors |
-| Films (EA, Pioneer, the title film, the cars') | work |
-| Control Central, options, graphics, audio and controls pages, name entry, mouse | work |
-| Car showcase | opens, with its General page; the other pages untested |
-| A race: head to head, City, stage 1 | works: driven by script with the game's own keys from the grid to the finish, 3:39.3, 2nd of 2, and the results page. With traffic, a crash, the crash camera and a police warning on the way |
-| Pace | the race clock runs with the wall clock; over 297.7 s of a race the simulation did 17,860 steps, 60.0 a second, and drew 30 new pictures a second |
-| Stages 2 and 3 after the results, a whole route | untested |
+| Films (EA, Pioneer, the title film, the cars', the police's) | work |
+| Control Central, options, graphics, audio, controls and modem pages, name entry, mouse | work |
+| Car showcase | the General and Mechanical pages work; the others untested |
+| Head to head, City, stage 1 | works: driven by script with the game's own keys from the grid to the finish, 3:39.3, 2nd of 2, and the results page. With traffic, a crash, the crash camera and a police warning on the way; a third ticket ends the race with its film, as it should |
+| Tournament, eight cars | works: City's first stage to its results, 3:10.2, 8th of 8. The rest of a tournament is untested |
+| Time trial, and the next stage of a route | work: City's first stage in 3:26.0, the Checkpoint page, Continue, and the second stage's first minute. A third stage and a route's end are untested |
+| Single race | its start was seen |
+| The six roads | City as above; Coastal driven to its third mile, until the police ended it; Alpine, Autumn Valley and Vertigo Ridge for 45 s each |
+| Circuits, laps | work: all eight laps of Rusty Springs in the Diablo VT, driven by script to the results page: 8:54.4, 2nd of 2 |
+| Pause: continue, replay, quit | work; a replay from the pause has its bar and cameras |
+| Pace | the race clock runs with the wall clock; the simulation does 60.0 steps a second, and the game draws 30 new pictures a second |
 | The attract demo (a replay of a circuit, with its replay bar) | works |
 | German (`--args "SBPRO GERMAN"`), no films (`NOVIDEO`) | work: menus and a race; menus and the demo |
-| Effects, engines, music, speech on the Sound Blaster Pro | play: measured in a WAV, not listened to |
-| `SB16` | silent: pcrecomp's Sound Blaster is an SB Pro. The others (`GUS`, `WSS`, `AWE`, `SB`) are untested |
-| 640x480 (the default) and 320x200 races | work: the Graphics Detail page switches between them; about 31 new pictures a second at 320x200 (501 in 16.1 s) |
-| Circuits, laps | work: all eight laps of Rusty Springs in the Diablo VT, driven by script to the results page: 8:54.4, 2nd of 2. The other circuits are untested |
+| Sound Blaster 16 (the default) and Pro (`--args SBPRO`) | effects, engines, speech and the menus' music play: measured in WAVs, not listened to. `GUS`, `WSS`, `AWE` and `SB` are untested |
+| Music in a race | there is none on this disc: it has music for the credits, the pause, the showcase and the statistics, and a race opens no other |
+| 640x480 (the default) and 320x200 races | work: the Graphics Detail page switches between them |
 | Leaving the game | works: Esc at Control Central, "Exit to system?", Yes; the program ends with code 0 |
-| Tournament, time trial, single race with eight cars to its end | untested (a single race's start was seen) |
-| Saved games, settings kept in a new run, replays of your own | untested |
 | Modem and serial play | untested |
-| The window and pad | work on a VM's desktop (window, Direct3D 11's software renderer) with a stand-in pad: menus, gear, gas, steering, camera, brake, pause. A real pad, a real graphics card and full screen are untested |
-| `Setup.cmd` | works from a clean clone of `81dc63f` on a Windows VM, given the disc's folder: 454 s, and the program it built runs. Needs pcrecomp #352 and #353, on its `main` since 24 December 2026; the script's check for them passes there |
+| `Setup.cmd` | SETUPLINE |
 | Linux, macOS | no |
+
+## What the recomp adds
+
+| | State |
+|---|---|
+| The window | works (window): F11 and Alt+Enter, F12's scalings, F9, the F10 menu, 4:3 with bars, the mouse in both, settings kept in `nfs.ini` |
+| 1280x960 races (`--detail 2`, F10) | work, also in the window and full screen: the driver's view, both outside cameras, and a whole stage with eight cars |
+| 60 pictures a second (`--smooth 1`, F10) | works: 60 a second at 60.0 steps a second through a whole stage, with 1280x960 on |
+| Are they the same game? | `--check` in a race with each: no memory the simulation reads differs, only the drawing's own |
+| A wider picture | no: the dashboard, its mask, the mirror, the panels and the sky are pictures 640 pixels wide. The outside views could be wider; that isn't done |
+| The pad | works (window) with a stand-in pad: menus, gears, gas, steering, camera, brake, pause; and with buttons changed in `controller.ini`. The stick and the triggers are proportional. A real pad is untested |
+| `--classic` | works: none of the above, and the menus' keys as they were |
 
 ## Known faults
 
-- **A held Enter acts twice.** The menus look at whether the key is down, and a page now opens at once, so an
-  Enter held 0.15 s also changes the first line of the page it opens: Options goes from "Head to head" to
-  "Single race", Graphics Detail from 640x480 to 320x200. Taps of
-  0.03 and 0.08 s do not. The original on a slower machine opened its pages later.
-- **Loud races clip.** The game's own 8-bit mix reaches its limits (0.1 to 0.4% of a race's samples) at its
+- **Loud races clip**, on the Sound Blaster Pro more than on the 16. The game's own mix reaches its limits at its
   default volumes; the host adds nothing to that.

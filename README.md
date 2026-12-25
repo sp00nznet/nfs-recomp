@@ -16,12 +16,20 @@ Blaster and the CD. The lift driver and the host come from the
 - **A window of its own.** F11 or Alt+Enter is fullscreen, F12 goes through the scalings (sharp, smooth, CRT,
   nearest, integer), F9 is vivid color, F10 the settings menu. The picture keeps its 4:3 shape, and what you
   choose is saved in `nfs.ini`.
-- **An Xbox pad**, on the game's own keys: the triggers are gas and brake, the left stick or the d-pad steers
-  (all or nothing, as the arrow keys do), the bumpers change gear, X is the handbrake, Y the camera, B the horn,
-  A is Enter and Start is Esc. `controller.ini` beside the program changes it (F10 opens it).
-- `--classic` starts with plain pixels and natural color, whatever the settings say.
+- **A race at 1280x960**, if you like (F10, "Road and cars"): the game's own drawing of the road, the cars, the
+  signs and the trees, done with four times the pixels, not a stretched picture. The dashboard, the dials, the sky
+  and the menus are pictures of the game's and stay as they are. Off by default.
+- **60 pictures a second in a race**, if you like (F10): the game moves 30 times a second and drew one picture each
+  time; this draws one more between them. Off by default.
+- **An Xbox pad**: the triggers are gas and brake and the left stick steers, as far as you push them (F10 turns
+  that off, and they press the arrow keys); the d-pad steers too, the bumpers change gear, X is the handbrake, Y the
+  camera, B the horn, A is Enter and Start is Esc. `controller.ini` beside the program changes it (F10 opens it).
+- **Sound Blaster 16 sound**, the game's own 16-bit option, which clips less than its Sound Blaster Pro one.
+- **One press, one page.** A page opens at once here, where the original read it from a CD, so a press of Enter or
+  of the mouse's button also acted on the page it opened. Now it acts on one page only.
+- `--classic` turns all of that off, but for the sound card (`--args SBPRO`), whatever the settings say.
 
-The game itself is untouched: the same speed, rules and pictures.
+The game itself is untouched: the same speed and rules, and by default the same pictures.
 
 ## Getting Started
 
@@ -31,8 +39,8 @@ knows one `TNFS.EXE`, of 28 August 1995; the 1996 Special Edition is a different
 
 ### The setup script
 
-It needs a pcrecomp with `dos32`'s CD reads by sector and its conventional memory from 32 KB (pcrecomp #352 and
-#353, on `main` since 24 December 2026), and says so if yours is older.
+It needs a pcrecomp with `dos32`'s Sound Blaster 16 (pcrecomp #366, on `main` since 24 December 2026), and says so
+if yours is older.
 
 1. Download this repository and unzip it somewhere with 2 GB free.
 2. Windows: double-click **`Setup.cmd`** and give it the CD or its image. Linux and macOS: not yet.
@@ -51,13 +59,13 @@ It needs a pcrecomp with `dos32`'s CD reads by sector and its conventional memor
    ```
 
 4. Play: `build\nfs.exe`. The first run makes `data\`, the game's `C:`, with its settings, saves and replays, so
-   your copy is never written to. `--args "SBPRO GERMAN"` is the German version.
+   your copy is never written to. `--args "SB16 GERMAN"` is the German version.
 
 ### Keys
 
 The game's own: the arrows drive, **A** and **Z** change gear up and down, **C** the camera, **Space** the
 handbrake, **H** the horn, **Esc** pauses. Even with the automatic gearbox a race starts in neutral: press
-**A** once. Press Enter briefly in the menus: held, it also changes the first line of the page it opens.
+**A** once.
 
 ## Status
 

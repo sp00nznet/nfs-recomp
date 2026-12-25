@@ -15,9 +15,9 @@
  *   nfs [--game DIR] [--data DIR] [--args A] [--headless]
  *       [--seconds S] [--watchdog S] [--shot S FILE]... [--keys "S:key,..."]
  *       [--mailbox FILE] [--log] [--mute] [--wav FILE]
- *       [--scale MODE] [--look natural|vivid] [--fullscreen] [--windowed] [--classic] [--gdi] [--no-pad]
+ *       [--scale MODE] [--look natural|vivid] [--fullscreen] [--windowed] [--classic] [--gdi] [--no-pad] [--detail 1|2] [--smooth 0|1]
  *
- * --args replaces what INSTALL writes after TNFS in NFS.BAT: the sound card (SBPRO here), then GERMAN, LOWVIDEO
+ * --args replaces what INSTALL writes after TNFS in NFS.BAT: the sound card (SB16 here), then GERMAN, LOWVIDEO
  * (the smaller films) or NOVIDEO.
  * --keys presses a key at S seconds: enter space esc up down left right ctrl alt shift tab f1..f10,
  * 0..9, a..z; key+S holds it S seconds, +key presses it and leaves it down, -key lets it up.
@@ -36,6 +36,7 @@
 #include "audio.h"
 #include "sb.h"
 #include "present/present.h"
+#include "view.h"
 
 extern const uint32_t recomp_image_base, recomp_image_size, recomp_image_stack, recomp_entry_va;
 extern const uint8_t recomp_image[];
@@ -59,21 +60,34 @@ static double release_at;
 #define PIC_H 1024
 static CRITICAL_SECTION pic_lock;
 static uint32_t pic[PIC_W * PIC_H];
-static int pic_w = 320, pic_h = 200, pic_ok;
+static int pic_w = 320, pic_h = 200, pic_ok, pic_k = 1;
 static int driving;                 /* `drive`, below */
+static double raced;                /* when a race's last frame was done */
+static double now_s(void);
+static void on_mouse(int x, int y, int buttons);
 static volatile int pictures;       /* while it drives: how many different ones */
 static void take_picture(void) {
     int w, h;
-    EnterCriticalSection(&pic_lock);
-    if (dos32_frame(pic, PIC_W, PIC_H, &w, &h)) { pic_w = w; pic_h = h; pic_ok = 1; }
-    LeaveCriticalSection(&pic_lock);
+    if (raced && now_s() - raced < 0.1) return;      /* a race: its frames, whole, from nfs_race_frame */
+    static uint32_t plain[PIC_W * PIC_H];
+    if (dos32_frame(plain, PIC_W, PIC_H, &w, &h)) {
+        EnterCriticalSection(&pic_lock);
+        int k = view_compose(plain, w, h, pic);
+        if (k == 1) memcpy(pic, plain, sizeof(uint32_t) * w * h);
+        pic_w = w * k; pic_h = h * k; pic_k = k; pic_ok = 1;
+        LeaveCriticalSection(&pic_lock);
+    }
     if (!driving) return;
     static uint32_t was;
     uint32_t sum = 0;
     for (int i = 0; i < pic_w * pic_h; i++) sum = sum * 31 + pic[i];
     if (sum != was) { was = sum; pictures++; }
 }
-
+void nfs_race_frame(void (*lifted)(void)) {     /* 0x45C7BB */
+    view_race_frame(lifted, now_s());
+    raced = 0;
+    if (view_detail > 1 || view_smooth) { take_picture(); raced = now_s(); }
+}
 
 static int key_code(const char* k) {
     static const struct { const char* n; int sc; } t[] = {
@@ -211,6 +225,7 @@ static void drive(void) {
         printf("[drive] %.1fs node %d v %.1f of %.1f err %+.3f lane %.1f step %d pictures %d\n", told, at, v, vmax, err, side, gi(STEP), pictures);
     }
 }
+static void on_pad(const present_pad* p, unsigned buttons);
 static int command(const char* line, double t) {   /* 1 = it was one */
     if (!strncmp(line, "shot ", 5)) write_bmp(line + 5);
     else if (!strncmp(line, "burst ", 6)) {   /* burst N DT PREFIX: N shots DT s apart, PREFIX00.bmp.. */
@@ -243,8 +258,13 @@ static int command(const char* line, double t) {   /* 1 = it was one */
         for (unsigned k = 0; k < n && k < 64; k++) printf(" %08X", *(uint32_t*)dos32_mem(a + 4 * k));
         printf("\n");
     }
+    else if (!strncmp(line, "pad ", 4)) {   /* pad LX LT RT: the stick and triggers, with no pad */
+        present_pad p = { 0 };
+        sscanf(line + 4, "%f %f %f", &p.lx, &p.lt, &p.rt);
+        on_pad(&p, 0);
+    }
     else if (!strcmp(line, "where")) {   /* the lifted function running, and code addresses on the stack */
-        extern uint32_t g_cur_func, g_esp;
+        extern uint32_t g_esp;
         printf("[where] in 0x%08X, esp 0x%08X:", g_cur_func, g_esp);
         for (int k = 0; k < 64; k++) {
             uint32_t v = *(uint32_t*)dos32_mem(g_esp + 4 * k);
@@ -283,7 +303,7 @@ static void script_step(void) {
     drive();
     while (ishot < nshots && t >= shots[ishot].at) write_bmp(shots[ishot++].what);
     if (held_key && t >= release_at) {
-        if (held_key < 0) dos32_mouse(mouse_x, mouse_y, 0); else dos32_key(held_key, 0);
+        if (held_key < 0) on_mouse(mouse_x, mouse_y, 0); else dos32_key(held_key, 0);
         held_key = 0;
     }
     while (!held_key && ikey < nkeys && t >= keys[ikey].at) {
@@ -304,7 +324,7 @@ static void script_step(void) {
             int click = w[0] == 'c' ? 1 : w[0] == 'r' ? 2 : 0;   /* screen pixels */
             printf("[keys] %.1fs %s\n", t, keys[ikey].what);
             ikey++;
-            dos32_mouse(mx, my, click);
+            on_mouse(mx, my, click);
             if (click) { held_key = -1; release_at = t + dur; mouse_x = mx; mouse_y = my; }
             continue;
         }
@@ -354,9 +374,10 @@ static int nfs_frame(present_frame* f) {
 
 /* ---- the pad ----------------------------------------------------------------- */
 
-/* On the keys the game starts with (its Controls Setup). Its own joystick is left out: it wants a
- * calibration page at the start. ponytail: the stick steers all or nothing; the game port
- * (dos32_joystick) if analogue steering is wanted. */
+/* On the keys the game starts with (its Controls Setup), so controller.ini remaps it. The game's own joystick is
+ * left out: it wants a calibration page at the start. But what a joystick or a wheel gave the race is one number,
+ * so in a race the stick and the triggers put theirs there (nfs_controls), unless "Analogue steering and
+ * pedals" is off. */
 #define PAD_KEYS "; The Need for Speed's Xbox controller: each input presses a key of the game's\r\n" \
     "; Controls Setup (arrows, A and Z the gears, C camera, SPACE handbrake, H horn).\r\n" \
     "stick_left = LEFTARROW\r\nstick_right = RIGHTARROW\r\nstick_up = UPARROW\r\nstick_down = DOWNARROW\r\n" \
@@ -364,17 +385,124 @@ static int nfs_frame(present_frame* f) {
     "rt = UPARROW\r\nlt = DOWNARROW\r\nrb = A\r\nlb = Z\r\na = ENTER\r\nb = H\r\nx = SPACE\r\ny = C\r\n" \
     "start = ESCAPE\r\n"
 
+static int analogue = 1;
+static volatile float pad_steer, pad_gas, pad_brake;       /* -1..1, 0..1, 0..1 */
+static void on_pad(const present_pad* p, unsigned buttons) {
+    (void)buttons;
+    float m = fabsf(p->lx);
+    pad_steer = m < 0.15f ? 0 : (p->lx > 0 ? 1 : -1) * (m - 0.15f) / 0.85f;
+    pad_gas = p->rt; pad_brake = p->lt;
+}
+
+/* 0x44ED8B: the controls into 0x5358D8 + 16 * player: steering in bits 0-5 (20h straight on, a key gives 0
+ * or 3Ch), the pedals in bits 6-11 (1Eh neither, the gas key 5, the brake key 3Ch), gears, handbrake
+ * and horn above them. */
+void nfs_controls(void (*lifted)(void)) {
+    lifted();
+    if (!analogue || classic) return;
+    uint32_t* c = (uint32_t*)dos32_mem(0x5358D8 + 16 * *(uint32_t*)dos32_mem(0x55707C));
+    int steer = *c & 63, pedal = *c >> 6 & 63;
+    if (pad_steer != 0) steer = 0x20 + (int)(pad_steer * (pad_steer < 0 ? 0x20 : 0x1C));
+    if (pedal == 5 && pad_gas > 0) pedal = 0x1E - (int)(pad_gas * 0x19 + 0.5f);       /* the trigger's key is down: how far? */
+    if (pedal == 0x3C && pad_brake > 0) pedal = 0x1E + (int)(pad_brake * 0x1E + 0.5f);
+    *c = (*c & ~0xFFFu) | (uint32_t)(steer | pedal << 6);
+}
+
+/* ---- F10 ---------------------------------------------------------------------- */
+
+enum { ID_DETAIL1 = 1, ID_DETAIL2, ID_SMOOTH, ID_ANALOGUE };
+static void nfs_menu(void* m) {
+    HMENU d = CreatePopupMenu();
+    AppendMenuA(d, MF_STRING | (view_detail == 1 ? MF_CHECKED : 0), ID_DETAIL1, "As it was");
+    AppendMenuA(d, MF_STRING | (view_detail == 2 ? MF_CHECKED : 0), ID_DETAIL2, "Twice as fine (1280x960)");
+    AppendMenuA(m, MF_POPUP, (UINT_PTR)d, "Road and cars");
+    AppendMenuA(m, MF_STRING | (view_smooth ? MF_CHECKED : 0), ID_SMOOTH, "&60 pictures a second in a race");
+    AppendMenuA(m, MF_STRING | (analogue ? MF_CHECKED : 0), ID_ANALOGUE, "Analogue steering and pedals");
+}
+static void nfs_command(int id) {
+    if (id == ID_DETAIL1 || id == ID_DETAIL2) present_ini_set_int("display", "detail", view_detail = id);
+    else if (id == ID_SMOOTH) present_ini_set_int("display", "smooth", view_smooth = !view_smooth);
+    else if (id == ID_ANALOGUE) present_ini_set_int("controller", "analogue", analogue = !analogue);
+}
+
+/* The game adds up the mouse's motion (int 33h, 0Bh) in a pointer of its own, which so drifts from where the
+ * window's pointer is. Whenever that one moves, the game's goes where it is. */
+static volatile int point_x, point_y, pointed;      /* in 1/65536 of the picture */
+static void on_mouse(int x, int y, int buttons) {
+    point_x = (int)(((int64_t)x << 16) / pic_w); point_y = (int)(((int64_t)y << 16) / pic_h);
+    pointed = 1;
+    dos32_mouse(x / pic_k, y / pic_k, buttons);
+}
+extern uint32_t g_cur_func, g_eax;
+static void one_page(uint32_t caller);
+void nfs_mouse(void (*lifted)(void)) {      /* 0x4AB44F: x, y at 0x4F437C, their limits at 0x4F444C */
+    uint32_t caller = g_cur_func;           /* the function itself, once it has run */
+    lifted();
+    one_page(caller);
+    if (!pointed) return;
+    pointed = 0;
+    int32_t *at = (int32_t*)dos32_mem(0x4F437C), *lim = (int32_t*)dos32_mem(0x4F444C);
+    at[0] = lim[0] + (int32_t)(((int64_t)(lim[2] - lim[0]) * point_x) >> 16);
+    at[1] = lim[1] + (int32_t)(((int64_t)(lim[3] - lim[1]) * point_y) >> 16);
+}
+
 present_hooks present_title = {
     .name = "The Need for Speed",
     .ini = "nfs.ini",
     .section = "display",
     .frame = nfs_frame,
     .key = dos32_key,
-    .mouse = dos32_mouse,
+    .mouse = on_mouse,
     .mute = nfs_mute,
+    .menu = nfs_menu,
+    .command = nfs_command,
 };
 
-static const char* prog_args = "SBPRO";
+/* ---- the menus' key ----------------------------------------------------------- */
+
+/* The menus ask 0x409408 which key is down and act on it as long as it is, but for a page's first 0.15 s.
+ * A page took longer than that to open from a 1995 CD; here it opens at once, so Enter, Space or Esc held
+ * a moment too long also acted on the next page ("Head to head" became "Single race"). A press now belongs to
+ * the page that saw it first: any other sees none until the key is let go. A page is its function, found by its
+ * first instructions (push ebp; mov ebp, esp). */
+#define KEY_DOWN 0x4F3FE4      /* the keyboard handler's table, by scan code */
+static uint32_t press_page, key_page;
+static uint32_t page_of(uint32_t p) {
+    for (p += 7; p > 0x400000 && memcmp(dos32_mem(p), "\x55\x89\xE5", 3); p--) {}      /* past the pushes, when it is a function's start */
+    return p;
+}
+static void one_page(uint32_t caller) {            /* and a click, which only the pages below act on */
+    static const uint32_t pages[] = {   /* those which call 0x409408 */
+        0x401139, 0x401B4A, 0x406679, 0x406D14, 0x4074AB, 0x40783C, 0x40A022, 0x40A870, 0x40B77A, 0x40C857, 0x40DAC2,
+        0x410240, 0x411695, 0x412B99, 0x413EF6, 0x4149C4, 0x415D3E, 0x41723C, 0x41858E, 0x41A0A7, 0x41BC2F, 0x41EE44,
+        0x41FD6D, 0x421152, 0x421F69, 0x422C78, 0x423C24, 0x424732, 0x425DAB, 0x427356, 0x4286A2, 0x429FC9, 0x42B0B8,
+        0x42BD4E, 0x42CDDA, 0x42DFBD, 0x42F495, 0x473002 };
+    static uint32_t open_page;          /* the last page which saw the button up */
+    static int spent;
+    int32_t* buttons = (int32_t*)dos32_mem(0x4F4384);
+    uint32_t p = key_page ? key_page : page_of(caller), i = 0;
+    while (i < sizeof pages / sizeof pages[0] && p - pages[i] > 7) i++;
+    if (i == sizeof pages / sizeof pages[0]) p = 0;     /* a helper: it can't tell */
+    if (!*buttons) { spent = 0; if (p) open_page = p; }
+    else if (p && open_page != p) spent = 1;
+    if (spent && !classic) g_eax = (uint32_t)(*buttons = 0);
+}
+static int up(int sc) { return !*dos32_mem(KEY_DOWN + sc); }
+static void on_poll(void) {
+    if (press_page && up(0x1C) && up(0x39) && up(0x01)) press_page = 0;
+    view_idle(now_s());
+}
+void nfs_menu_key(void (*lifted)(void)) {
+    uint32_t page = page_of(g_cur_func);
+    key_page = page;                    /* it reads the mouse too */
+    lifted();
+    key_page = 0;
+    if (classic || (g_eax != 0x0D && g_eax != 0x20 && g_eax != 0x1B)) return;
+    if (!press_page) press_page = page;
+    else if (press_page != page) g_eax = 0;
+}
+
+static const char* prog_args = "SB16";
 
 static void copy_tree(const char* from, const char* to) {
     char pat[MAX_PATH], a[MAX_PATH], b[MAX_PATH];
@@ -395,13 +523,14 @@ static void copy_tree(const char* from, const char* to) {
 
 /* What INSTALL leaves on the hard disk for its smallest installation: GAMEDATA, the extender (the game
  * checks its size) and GAMEDATA\CONFIG\PATHS.DAT, eighteen folders of 80 bytes each: those it writes
- * to on C:, the rest on the CD, by the language and the films' quality in the arguments. */
+ * to on C:, the rest on the CD, by the language and the films' quality in the arguments. The slashes
+ * are INSTALL's: the game's file search cuts a path at \ and : only, so with / it lists bare names. */
 static void install(const char* disc, const char* root) {
     int de = strstr(prog_args, "GERMAN") != NULL, low = strstr(prog_args, "LOWVIDEO") != NULL;
     const char* const dir[18] = {
-        "gamedata\\config\\", "gamedata\\savegame\\", de ? "D:\\frontend\\gspeech\\" : "D:\\frontend\\speech\\",
+        "gamedata/config/", "gamedata/savegame/", de ? "D:\\frontend\\gspeech\\" : "D:\\frontend\\speech\\",
         "D:\\simdata\\soundbnk\\", "D:\\frontend\\music\\", de ? "D:\\frontend\\gart\\" : "D:\\frontend\\art\\",
-        "gamedata\\modem\\", low ? "D:\\frontend\\movielow\\" : "D:\\frontend\\movie\\", "gamedata\\replay\\",
+        "gamedata/modem/", low ? "D:\\frontend\\movielow\\" : "D:\\frontend\\movie\\", "gamedata/replay/",
         "D:\\simdata\\misc\\", de ? "D:\\simdata\\gtrackfm\\" : "D:\\simdata\\trackfam\\",
         de ? "D:\\simdata\\gslides\\" : "D:\\simdata\\slides\\", "D:\\simdata\\carfams\\", "D:\\simdata\\soundbnk\\",
         "D:\\simdata\\carspecs\\", de ? "D:\\simdata\\gdash\\" : "D:\\simdata\\dash\\", "D:\\simdata\\misc\\",
@@ -447,15 +576,22 @@ int main(int argc, char** argv) {
     setvbuf(stdout, NULL, _IONBF, 0);
     setvbuf(stderr, NULL, _IONBF, 0);   /* the presenter's lines, in order, in a redirected log */
     present_load_settings();             /* nfs.ini; the options below override it */
+    view_detail = present_ini_int("display", "detail", 1) == 2 ? 2 : 1;
+    view_smooth = present_ini_int("display", "smooth", 0);
+    analogue = present_ini_int("controller", "analogue", 1);
     for (int i = 1; i < argc; i++) {
         if (!strcmp(argv[i], "--headless")) headless = 1;
         else if (!strcmp(argv[i], "--classic")) {      /* the monitor's plain pixels, whatever the ini says */
-            classic = 1;
+            classic = view_detail = 1;
+            view_smooth = 0;
             char* v[] = { argv[0], "--scale", "nearest", "--look", "natural" };
             for (int k = 1; k < 5; k++) present_arg(5, v, &k);
         }
         else if (present_arg(argc, argv, &i)) {}   /* --scale, --fullscreen, --gdi... */
         else if (!strcmp(argv[i], "--log")) cfg.log = 1;
+        else if (!strcmp(argv[i], "--detail") && i + 1 < argc) view_detail = atoi(argv[++i]) > 1 ? 2 : 1;
+        else if (!strcmp(argv[i], "--smooth") && i + 1 < argc) view_smooth = atoi(argv[++i]) != 0;
+        else if (!strcmp(argv[i], "--check")) view_check = 1;
         else if (!strcmp(argv[i], "--mute")) mute = 1;
         else if (!strcmp(argv[i], "--wav") && i + 1 < argc) wav = argv[++i];
         else if (!strcmp(argv[i], "--game") && i + 1 < argc) game = argv[++i];
@@ -472,7 +608,7 @@ int main(int argc, char** argv) {
         else {
             printf("usage: nfs [--game DIR] [--data DIR] [--args A] [--headless] [--seconds S] [--watchdog S]\n"
                    "       [--shot S FILE] [--keys \"S:key,...\"] [--mailbox FILE] [--log] [--mute] [--wav FILE]\n"
-                   "       [--scale MODE] [--look natural|vivid] [--fullscreen] [--windowed] [--classic] [--gdi] [--no-pad]\n");
+                   "       [--scale MODE] [--look natural|vivid] [--fullscreen] [--windowed] [--classic] [--gdi] [--no-pad] [--detail 1|2] [--smooth 0|1]\n");
             return 1;
         }
     }
@@ -489,7 +625,8 @@ int main(int argc, char** argv) {
     cfg.root = root;
     cfg.cd = disc;
     cfg.cwd = "\\NFS";
-    cfg.env = "BLASTER=A220 I5 D1 T4";   /* sb_init below */
+    int sb16 = strstr(prog_args, "SB16") != NULL;
+    cfg.env = sb16 ? "BLASTER=A220 I5 D1 H5 T6" : "BLASTER=A220 I5 D1 T4";
     cfg.progname = "C:\\NFS\\TNFS.EXE";
     cfg.image = recomp_image;
     cfg.image_base = recomp_image_base;
@@ -499,18 +636,20 @@ int main(int argc, char** argv) {
     InitializeCriticalSection(&pic_lock);
     dos32_joystick(0, 0, 0, 0, 0);       /* an empty port: with no answer at all the game asks to calibrate one */
     dos32_on_retrace = take_picture;
+    dos32_on_poll = on_poll;             /* sb_init's goes in front of it */
     QueryPerformanceFrequency(&qpf);
     QueryPerformanceCounter(&qp0);
     printf("The Need for Speed recomp: %s as C:\\, %s as D:\\\n", root, disc);
 
     if (getenv("PCRECOMP_MUTE") && atoi(getenv("PCRECOMP_MUTE"))) mute = 1;
     audio_init(headless || mute);        /* a sound device unless headless or muted */
-    sb_init(0x220, 5, 1);
+    if (sb16) sb16_init(0x220, 5, 1, 5); else sb_init(0x220, 5, 1);
     audio_pump(wav);                     /* without one, the mix at the clock's pace (and --wav) */
 
     if (mailbox[0] || nkeys || nshots || seconds > 0) CloseHandle(CreateThread(NULL, 0, script_thread, NULL, 0, NULL));
     HANDLE t = CreateThread(NULL, 256u << 20, game_thread, NULL, STACK_SIZE_PARAM_IS_A_RESERVATION, NULL);
     if (headless) { WaitForSingleObject(t, INFINITE); return (int)exit_code; }
+    present_pad_joystick = on_pad;
     present_pad_keys(PAD_KEYS);
     present_run();                       /* until the window closes, or the game ends */
     dos32_quit = 1;

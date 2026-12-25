@@ -50,7 +50,14 @@ FORCED = {}
 
 # Functions the host takes over (src/runtime): address -> C name. The host's
 # function gets the lifted one, to call or not.
-OVERRIDES = {'tnfs': {}}     # addr -> host function; none needed, the game drives the sound card itself
+OVERRIDES = {'tnfs': {0x483ED8: 'nfs_start',         # the program's entry
+                      0x409408: 'nfs_menu_key',      # which key is down, for the menus
+                      0x44ED8B: 'nfs_controls',      # the driver's controls, 30 times a second
+                      0x4AB44F: 'nfs_mouse',         # reads the mouse's motion
+                      0x45A059: 'nfs_road',          # a race's picture: the road's corners projected,
+                      0x45AC11: 'nfs_world',         # the world drawn into the picture,
+                      0x48F430: 'nfs_face', 0x48FB90: 'nfs_face', 0x4A6C70: 'nfs_face',   # its faces,
+                      0x45C7BB: 'nfs_race_frame'}}   # and all of it
 
 
 def head_disassemble_function(md, code, cs, start, end, heads):

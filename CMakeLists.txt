@@ -27,7 +27,7 @@ endif()
 set(YMFM ${PCRECOMP}/third_party/ymfm)
 add_library(ymfm STATIC ${YMFM}/ymfm_opl.cpp ${YMFM}/ymfm_adpcm.cpp ${YMFM}/ymfm_pcm.cpp)
 target_include_directories(ymfm PUBLIC ${YMFM})
-add_executable(nfs ${GEN} ${G}/image_data.c src/runtime/main.c ${DOS32}/dos32.c ${DOS32}/audio.c
+add_executable(nfs ${GEN} ${G}/image_data.c src/runtime/main.c src/runtime/view.c ${DOS32}/dos32.c ${DOS32}/audio.c
   ${DOS32}/sb.c ${DOS32}/opl3.cpp)
 pcrecomp_present(nfs)
 target_include_directories(nfs PRIVATE src/runtime ${G} ${DOS32} ${PCRECOMP}/runtime/recomp32)

@@ -20,7 +20,7 @@ what on `D:`:
 | 12 cars | 13 sound banks | 14 car specs | 15 dashboards |
 | 16 misc | 17 showcase | | |
 
-`INSTALL` also writes the game's arguments into `NFS.BAT`. The first is the sound card (`SBPRO` here;
+`INSTALL` also writes the game's arguments into `NFS.BAT`. The first is the sound card (`SB16` here;
 `NOSOUND`, `SB`, `SB16`, `AWE`, `GUS`, `WSS`); then `GERMAN`, `NOVIDEO` and `LOWVIDEO`. `--args` gives others.
 
 ## The program
@@ -61,9 +61,27 @@ second in both sizes, and its clock runs with the wall clock.
 ## Sound
 
 EA Canada's own library mixes the engines, effects, speech and music in software and plays them through the
-card's DMA. pcrecomp's `sb.c` is the card, at A220 I5 D1. With `SBPRO` that is
-8-bit stereo; `SB16` stays silent, because `sb.c` has no 16-bit DMA. The race has engines and effects, and the
+card's DMA. pcrecomp's `sb.c` is the card, at A220 I5 D1 H5. With `SBPRO` that is
+8-bit stereo, with `SB16`, the default here, 16-bit (DMA 5, commands B6h and C6h). The race has engines and effects, and the
 music plays in the menus and on the results page.
+
+## A race's picture, and more of it
+
+`src/runtime/view.c` does both F10 items, with the game's own code.
+
+- **1280x960.** A frame (0x45C7BB) draws into a buffer in memory (0x4EB334), then the dashboard's mask copies it to the
+  screen and the dials go on top. The road's corners (0x45A059) and everything in the world (0x45AC11) go through one
+  record of centre, focal lengths and rectangle, so for those two the record is doubled and the buffer is a
+  1280x960 one. Every second pixel goes back into the game's buffer. When the frame is done, a pixel of the screen
+  which is still the world's is shown as the four it came from.
+  - The game takes all the memory it is offered, so that buffer is allocated at the program's entry (0x483ED8).
+  - The three face fillers (0x48F430, 0x48FB90, 0x4A6C70) keep tables of 768 lines on the stack; what lies below line
+    768 is filled as a second face.
+- **60 pictures a second.** The race's loop (0x430DA4) makes 30 steps a second and one picture for each. The step's
+  picture shows the cars and the camera half way from their last places, and it is drawn again a sixtieth of a second
+  later with them where they are. Smoke and skid marks, which move on as they are drawn, do so once a step.
+- **No wider view.** The dashboard, its mask, the mirror, the panels and the sky are 640-pixel pictures, so the
+  driver's view can't be wider. The two outside views could be; that isn't done.
 
 ## Addresses
 
