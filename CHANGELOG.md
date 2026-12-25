@@ -15,5 +15,5 @@
 - A held Enter, Space, Esc or mouse button acts on one page only; the game's pointer follows the window's exactly.
 - The lists of replays and tournaments open: their folders' names, written the way `INSTALL` writes them, stopped the
   game with "locateshape: opn1".
-- `--classic`: all of that off, whatever the settings say.
+- `--classic`: all of that off, whatever the settings say; the settings stay as they were.
 - Setup asks for a pcrecomp with the Sound Blaster 16.

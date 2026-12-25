@@ -591,6 +591,7 @@ int main(int argc, char** argv) {
         else if (!strcmp(argv[i], "--classic")) {      /* the monitor's plain pixels, whatever the ini says */
             classic = view_detail = 1;
             view_smooth = 0;
+            present_title.section = "classic";     /* F9, F11 and F12 save there: [display] stays as it was */
             char* v[] = { argv[0], "--scale", "nearest", "--look", "natural" };
             for (int k = 1; k < 5; k++) present_arg(5, v, &k);
         }
