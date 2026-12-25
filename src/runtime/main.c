@@ -420,9 +420,9 @@ static void nfs_menu(void* m) {
     AppendMenuA(m, MF_STRING | (analogue ? MF_CHECKED : 0), ID_ANALOGUE, "Analogue steering and pedals");
 }
 static void nfs_command(int id) {
-    if (id == ID_DETAIL1 || id == ID_DETAIL2) present_ini_set_int("display", "detail", view_detail = id);
-    else if (id == ID_SMOOTH) present_ini_set_int("display", "smooth", view_smooth = !view_smooth);
-    else if (id == ID_ANALOGUE) present_ini_set_int("controller", "analogue", analogue = !analogue);
+    if (id == ID_DETAIL1 || id == ID_DETAIL2) present_ini_set_int(present_title.section, "detail", view_detail = id);
+    else if (id == ID_SMOOTH) present_ini_set_int(present_title.section, "smooth", view_smooth = !view_smooth);
+    else if (id == ID_ANALOGUE) present_ini_set_int(classic ? "classic" : "controller", "analogue", analogue = !analogue);
 }
 
 /* The game adds up the mouse's motion (int 33h, 0Bh) in a pointer of its own, which so drifts from where the
@@ -591,7 +591,7 @@ int main(int argc, char** argv) {
         else if (!strcmp(argv[i], "--classic")) {      /* the monitor's plain pixels, whatever the ini says */
             classic = view_detail = 1;
             view_smooth = 0;
-            present_title.section = "classic";     /* F9, F11 and F12 save there: [display] stays as it was */
+            present_title.section = "classic";     /* what is changed here is saved there: the player's settings stay */
             char* v[] = { argv[0], "--scale", "nearest", "--look", "natural" };
             for (int k = 1; k < 5; k++) present_arg(5, v, &k);
         }
