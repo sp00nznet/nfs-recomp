@@ -27,7 +27,7 @@ by hand or listened to it yet.
 | 640x480 (the default) and 320x200 races | work: the Graphics Detail page switches between them; 320x200 also at twice the detail (640x400) and 60 pictures a second |
 | Leaving the game | works: Esc at Control Central, "Exit to system?", Yes; the program ends with code 0 |
 | Modem and serial play | untested |
-| `Setup.cmd` | worked from a clean clone on a VM for the first version; this one is being run |
+| `Setup.cmd` | works from a clean clone on a VM with pcrecomp `main` (#366): 325 s, and what it built starts a race |
 | Linux, macOS | no |
 
 ## What the recomp adds
