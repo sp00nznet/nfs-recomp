@@ -430,17 +430,18 @@ static void nfs_command(int id) {
 static volatile int point_x, point_y, pointed;      /* in 1/65536 of the picture */
 static void on_mouse(int x, int y, int buttons) {
     point_x = (int)(((int64_t)x << 16) / pic_w); point_y = (int)(((int64_t)y << 16) / pic_h);
-    pointed = 1;
     dos32_mouse(x / pic_k, y / pic_k, buttons);
+    pointed = 1;                            /* after the motion: the game may be reading it right now */
 }
 extern uint32_t g_cur_func, g_eax;
 static void one_page(uint32_t caller);
 void nfs_mouse(void (*lifted)(void)) {      /* 0x4AB44F: x, y at 0x4F437C, their limits at 0x4F444C */
     uint32_t caller = g_cur_func;           /* the function itself, once it has run */
+    int moved = pointed;                    /* before the read: what comes later is the next one's */
+    if (moved) pointed = 0;
     lifted();
     one_page(caller);
-    if (!pointed) return;
-    pointed = 0;
+    if (!moved) return;
     int32_t *at = (int32_t*)dos32_mem(0x4F437C), *lim = (int32_t*)dos32_mem(0x4F444C);
     at[0] = lim[0] + (int32_t)(((int64_t)(lim[2] - lim[0]) * point_x) >> 16);
     at[1] = lim[1] + (int32_t)(((int64_t)(lim[3] - lim[1]) * point_y) >> 16);
@@ -486,6 +487,12 @@ static void one_page(uint32_t caller) {            /* and a click, which only th
     if (!*buttons) { spent = 0; if (p) open_page = p; }
     else if (p && open_page != p) spent = 1;
     if (spent && !classic) g_eax = (uint32_t)(*buttons = 0);
+}
+void nfs_page_mouse(void (*lifted)(void)) {     /* 0x47ECF8: what a page calls for the mouse, on its way to nfs_mouse */
+    uint32_t page = key_page;
+    if (!page) key_page = page_of(g_cur_func);
+    lifted();
+    key_page = page;
 }
 static int up(int sc) { return !*dos32_mem(KEY_DOWN + sc); }
 static void on_poll(void) {

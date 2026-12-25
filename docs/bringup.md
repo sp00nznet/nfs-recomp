@@ -36,6 +36,8 @@ scan for instructions written over at run time found only data words kept among 
 | Files on the CD can't be read | The game reads them by sector: it asks MSCDEX for the file's directory entry (`int 2Fh` 150Fh), then sends the drive a READ LONG request (device request 80h). pcrecomp's `dos32` now lays the disc's files out on sectors and answers both |
 | "getvesainfo - INVALID DOS SEGMENT 200" | It refuses a DOS block below 7C00h, where DOS itself would be. `dos32`'s conventional memory now starts at 32 KB |
 | It asks to calibrate a joystick nobody has | A game port that never answers counts as a stick held over. The host marks the port empty |
+| "locateshape - 'opn1' SHAPE NOT FOUND" when a list of replays opens | The list takes names of up to 20 characters, and the game's file search cuts a found path at `\` and `:` only. `INSTALL` writes its own folders in `PATHS.DAT` with `/`, so names came bare; the host's had `\`, and whole paths ran over the next names. It writes `/` now |
+| A click acts on the page it opens as well | Pages wait 0.15 s, which was less than a CD took to bring one. The host lets a press act on the page that last saw the button up (`one_page` in `src/runtime/main.c`): `0x409408` reads the menus' keys and `0x47ECF8` their mouse, and whoever calls those is the page |
 
 The first two are in pcrecomp's `runtime/dos32`.
 

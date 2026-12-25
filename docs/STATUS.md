@@ -12,21 +12,22 @@ by hand or listened to it yet.
 | Control Central, options, graphics, audio, controls and modem pages, name entry, mouse | work |
 | Car showcase | the General and Mechanical pages work; the others untested |
 | Head to head, City, stage 1 | works: driven by script with the game's own keys from the grid to the finish, 3:39.3, 2nd of 2, and the results page. With traffic, a crash, the crash camera and a police warning on the way; a third ticket ends the race with its film, as it should |
-| Tournament, eight cars | works: City's first stage to its results, 3:10.2, 8th of 8. The rest of a tournament is untested |
+| Tournament, eight cars | works: City's first stage to its results, 3:10.2, 8th of 8. A tournament saved at Control Central loads in a later run and races on; at a checkpoint the game offers no saving. The rest of a tournament is untested |
 | Time trial, and the next stage of a route | work: City's first stage in 3:26.0, the Checkpoint page, Continue, and the second stage's first minute. A third stage and a route's end are untested |
 | Single race | its start was seen |
 | The six roads | City as above; Coastal driven to its third mile, until the police ended it; Alpine, Autumn Valley and Vertigo Ridge for 45 s each |
 | Circuits, laps | work: all eight laps of Rusty Springs in the Diablo VT, driven by script to the results page: 8:54.4, 2nd of 2 |
 | Pause: continue, replay, quit | work; a replay from the pause has its bar and cameras |
 | Pace | the race clock runs with the wall clock; the simulation does 60.0 steps a second, and the game draws 30 new pictures a second |
+| Saved replays | work: one saved after a race is on the list in a later run, plays with its cameras, and is deleted again; the five that came with the game are listed. "View highlights" lists them too; none was watched |
 | The attract demo (a replay of a circuit, with its replay bar) | works |
-| German (`--args "SBPRO GERMAN"`), no films (`NOVIDEO`) | work: menus and a race; menus and the demo |
+| German (`--args "SB16 GERMAN"`), no films (`NOVIDEO`) | work: menus and a race; menus and the demo |
 | Sound Blaster 16 (the default) and Pro (`--args SBPRO`) | effects, engines, speech and the menus' music play: measured in WAVs, not listened to. `GUS`, `WSS`, `AWE` and `SB` are untested |
 | Music in a race | there is none on this disc: it has music for the credits, the pause, the showcase and the statistics, and a race opens no other |
-| 640x480 (the default) and 320x200 races | work: the Graphics Detail page switches between them |
+| 640x480 (the default) and 320x200 races | work: the Graphics Detail page switches between them; 320x200 also at twice the detail (640x400) and 60 pictures a second |
 | Leaving the game | works: Esc at Control Central, "Exit to system?", Yes; the program ends with code 0 |
 | Modem and serial play | untested |
-| `Setup.cmd` | SETUPLINE |
+| `Setup.cmd` | worked from a clean clone on a VM for the first version; this one is being run |
 | Linux, macOS | no |
 
 ## What the recomp adds

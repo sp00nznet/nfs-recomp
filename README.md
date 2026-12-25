@@ -78,6 +78,7 @@ and so does an eight-lap circuit race. Nobody has played it by hand yet.
 | Films, menus, options, car showcase, the attract demo | ✅ |
 | A stage raced to its finish, with traffic, a crash and the police | ✅ at the original's 60 steps a second, 30 pictures a second |
 | Sizes | 640x480 (the default) and 320x200, as the original |
+| Window, pad, 1280x960, 60 pictures a second | ✅ tested on a VM's desktop, the pad with a stand-in |
 | Effects, engines, music, speech | play; measured, not listened to |
 | Linux, macOS | not yet |
 
@@ -93,7 +94,8 @@ Real output of the recompiled program, saved from the game's own framebuffer:
 | ![The grid](docs/screenshots/grid.png) | ![Traffic in the tunnel](docs/screenshots/tunnel.png) |
 | ![Stopped by the police](docs/screenshots/police.png) | ![The stage's results](docs/screenshots/results.png) |
 | ![Rusty Springs in the Diablo](docs/screenshots/circuit.png) | ![The attract demo, a replay](docs/screenshots/replay.png) |
-| ![The car showcase](docs/screenshots/showcase.png) | |
+| ![The car showcase](docs/screenshots/showcase.png) | ![A race at 1280x960](docs/screenshots/fine.png) |
+| ![1280x960 from outside](docs/screenshots/fine-chase.png) | |
 
 ## Documentation
 

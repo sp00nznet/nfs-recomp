@@ -52,6 +52,7 @@ FORCED = {}
 # function gets the lifted one, to call or not.
 OVERRIDES = {'tnfs': {0x483ED8: 'nfs_start',         # the program's entry
                       0x409408: 'nfs_menu_key',      # which key is down, for the menus
+                      0x47ECF8: 'nfs_page_mouse',    # the mouse, for the menus
                       0x44ED8B: 'nfs_controls',      # the driver's controls, 30 times a second
                       0x4AB44F: 'nfs_mouse',         # reads the mouse's motion
                       0x45A059: 'nfs_road',          # a race's picture: the road's corners projected,
