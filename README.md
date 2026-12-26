@@ -7,7 +7,7 @@ is lifted to C and built into a host of its own. No emulator, no DOSBox.
 Built on the [pcrecomp](https://github.com/sp00nznet/pcrecomp) toolchain: its LE front end lifts the program,
 and its DOS/4GW host (`runtime/dos32`) answers DOS, DPMI, VESA, the timer, the keyboard, the mouse, the Sound
 Blaster and the CD. The lift driver and the host come from the
-[Micro Machines 2](https://github.com/sp00nznet/mm2-recomp) and Mass Destruction recomps.
+[Micro Machines 2](https://github.com/sp00nznet/mm2-recomp) recomp.
 
 ![City, from the driver's seat](docs/screenshots/race.png)
 
@@ -70,7 +70,8 @@ handbrake, **H** the horn, **Esc** pauses. Even with the automatic gearbox a rac
 ## Status
 
 **In game:** driven by script with the game's own keys, a whole City stage runs from the grid to its results page,
-and so does an eight-lap circuit race. Nobody has played it by hand yet.
+and so does an eight-lap circuit race. Nobody has
+played it by hand or listened to it yet: every result below was got by script, on our test machines.
 
 | Stage | State |
 |---|---|
@@ -90,12 +91,11 @@ Real output of the recompiled program, saved from the game's own framebuffer:
 
 | | |
 |---|---|
-| ![The title film](docs/screenshots/film.png) | ![Control Central](docs/screenshots/control-central.png) |
+| ![Control Central](docs/screenshots/control-central.png) | ![The car showcase](docs/screenshots/showcase.png) |
 | ![The grid](docs/screenshots/grid.png) | ![Traffic in the tunnel](docs/screenshots/tunnel.png) |
 | ![Stopped by the police](docs/screenshots/police.png) | ![The stage's results](docs/screenshots/results.png) |
 | ![Rusty Springs in the Diablo](docs/screenshots/circuit.png) | ![The attract demo, a replay](docs/screenshots/replay.png) |
-| ![The car showcase](docs/screenshots/showcase.png) | ![A race at 1280x960](docs/screenshots/fine.png) |
-| ![1280x960 from outside](docs/screenshots/fine-chase.png) | |
+| ![A race at 1280x960](docs/screenshots/fine.png) | ![1280x960 from outside](docs/screenshots/fine-chase.png) |
 
 ## Documentation
 
