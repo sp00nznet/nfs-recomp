@@ -13,6 +13,7 @@ build\nfs.exe --headless --watchdog 60 --shot 5 film.bmp
 | `--data DIR` | the folder the game runs in, seen as `C:\` (default `data`; made on the first run) |
 | `--args A` | the game's own arguments (default `SB16`) |
 | `--headless`, `--seconds S`, `--watchdog S` | no window; end after S seconds; end S seconds after the start whatever happens |
+| `--fast` | headless, with the game's own turns as the clock: faster than real time, and the script and `drive` act at the same game step every run. While `drive` is on, a `[step]` line for each step seen: compare two builds' logs. No `--wav`. Set `DOS32_EPOCH` too, for the same date |
 | `--shot S FILE`, `--keys "S:key,..."` | save the screen; press keys at S seconds, in order of time |
 | `--mailbox FILE` | read commands from FILE as they arrive |
 | `--scale MODE`, `--look natural\|vivid`, `--fullscreen`, `--windowed`, `--gdi`, `--no-pad` | the window (pcrecomp's presenter) |

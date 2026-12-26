@@ -138,6 +138,7 @@ static void write_bmp(const char* path) {
  * touching the retrace, so nothing it does can be the clock). */
 static LARGE_INTEGER qpf, qp0;
 static double now_s(void) {
+    if (dos32_virtual_clock) return dos32_time();
     LARGE_INTEGER t;
     QueryPerformanceCounter(&t);
     return (double)(t.QuadPart - qp0.QuadPart) / qpf.QuadPart;
@@ -495,7 +496,33 @@ void nfs_page_mouse(void (*lifted)(void)) {     /* 0x47ECF8: what a page calls f
     key_page = page;
 }
 static int up(int sc) { return !*dos32_mem(KEY_DOWN + sc); }
+static void script_step(void);
+/* --fast, while `drive` is on: a line each time the game's step counter has moved, for comparing two
+ * builds: the player's car as the game has it, and a hash of the start of every car's record. */
+static void step_log(void) {
+    static int was = -1;
+    uint32_t car = driving ? (uint32_t)gi(CARS) : 0;
+    if (!car || gi(STEP) == was) return;
+    was = gi(STEP);
+    uint32_t h = 2166136261u;           /* FNV-1a */
+    int n = gi(NCARS);
+    for (int i = 0; i < n && i < 16; i++) {
+        uint32_t o = (uint32_t)gi(CARS + 4 * i);
+        for (int k = 0; o && k < 0x74; k++) h = (h ^ *(uint8_t*)dos32_mem(o + k)) * 16777619u;
+    }
+    printf("[step] %d node %d x %08X z %08X heading %08X v %08X cars %d %08X\n", was, gi(car + CAR_NODE), gi(car + CAR_X), gi(car + CAR_Z), gi(car + CAR_HEADING), gi(car + CAR_SPEED), n, h);
+}
 static void on_poll(void) {
+    if (dos32_virtual_clock) {          /* --fast: the program's own turns are the clock, and the script runs on it */
+        static int in;
+        static double next;
+        if (in) return;
+        in = 1;
+        dos32_advance(1e-5);            /* the turns since the last poll, on a PC of the day; polls again */
+        step_log();
+        if (now_s() >= next) { next = now_s() + 0.005; script_step(); }
+        in = 0;
+    }
     if (press_page && up(0x1C) && up(0x39) && up(0x01)) press_page = 0;
     view_idle(now_s());
 }
@@ -588,6 +615,7 @@ int main(int argc, char** argv) {
     analogue = present_ini_int("controller", "analogue", 1);
     for (int i = 1; i < argc; i++) {
         if (!strcmp(argv[i], "--headless")) headless = 1;
+        else if (!strcmp(argv[i], "--fast")) dos32_virtual_clock = headless = 1;
         else if (!strcmp(argv[i], "--classic")) {      /* the monitor's plain pixels, whatever the ini says */
             classic = view_detail = 1;
             view_smooth = 0;
@@ -614,7 +642,7 @@ int main(int argc, char** argv) {
         } else if (!strcmp(argv[i], "--keys") && i + 1 < argc) nkeys = parse_due(argv[++i], keys, nkeys, 1024);
         else if (!strcmp(argv[i], "--mailbox") && i + 1 < argc) GetFullPathNameA(argv[++i], MAX_PATH, mailbox, NULL);
         else {
-            printf("usage: nfs [--game DIR] [--data DIR] [--args A] [--headless] [--seconds S] [--watchdog S]\n"
+            printf("usage: nfs [--game DIR] [--data DIR] [--args A] [--headless] [--fast] [--seconds S] [--watchdog S]\n"
                    "       [--shot S FILE] [--keys \"S:key,...\"] [--mailbox FILE] [--log] [--mute] [--wav FILE]\n"
                    "       [--scale MODE] [--look natural|vivid] [--fullscreen] [--windowed] [--classic] [--gdi] [--no-pad] [--detail 1|2] [--smooth 0|1]\n");
             return 1;
@@ -652,9 +680,9 @@ int main(int argc, char** argv) {
     if (getenv("PCRECOMP_MUTE") && atoi(getenv("PCRECOMP_MUTE"))) mute = 1;
     audio_init(headless || mute);        /* a sound device unless headless or muted */
     if (sb16) sb16_init(0x220, 5, 1, 5); else sb_init(0x220, 5, 1);
-    audio_pump(wav);                     /* without one, the mix at the clock's pace (and --wav) */
+    if (!dos32_virtual_clock) audio_pump(wav);   /* without one, the mix at the clock's pace (and --wav) */
 
-    if (mailbox[0] || nkeys || nshots || seconds > 0) CloseHandle(CreateThread(NULL, 0, script_thread, NULL, 0, NULL));
+    if (!dos32_virtual_clock && (mailbox[0] || nkeys || nshots || seconds > 0)) CloseHandle(CreateThread(NULL, 0, script_thread, NULL, 0, NULL));
     HANDLE t = CreateThread(NULL, 256u << 20, game_thread, NULL, STACK_SIZE_PARAM_IS_A_RESERVATION, NULL);
     if (headless) { WaitForSingleObject(t, INFINITE); return (int)exit_code; }
     present_pad_joystick = on_pad;
