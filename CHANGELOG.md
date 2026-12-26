@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## [0.1.0] - 2026-12-25
 
 - `tools/unpack.py` lays out the CD (a CUE, an ISO, a drive or a folder).
 - `TNFS.EXE` lifted whole with 0 errors.
