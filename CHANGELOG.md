@@ -4,6 +4,9 @@
 
 - `--fast`, for tests: a run on the game's own clock, the same race every time, with a line a step to compare builds by.
 
+### Fixed
+- `build.cmd`, which Setup runs, takes a pcrecomp path with a space in it.
+
 ## [0.1.0] - 2026-12-25
 
 - `tools/unpack.py` lays out the CD (a CUE, an ISO, a drive or a folder).
